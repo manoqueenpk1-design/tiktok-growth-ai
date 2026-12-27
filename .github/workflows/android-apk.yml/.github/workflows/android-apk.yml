@@ -1,0 +1,42 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: unzip -o TikTok_Growth_AI_Personal_Edition_Source.zip
+
+      - name: Create Android platform
+        working-directory: tiktok_growth_ai_personal
+        run: flutter create . --platforms android
+
+      - name: Install packages
+        working-directory: tiktok_growth_ai_personal
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: tiktok_growth_ai_personal
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikTok-Growth-AI-APK
+          path: tiktok_growth_ai_personal/build/app/outputs/flutter-apk/app-release.apk
